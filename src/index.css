@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Noto Serif KR", "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Noto Serif KR", serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FFFDF8;
+    color: #231D14;
+  }
+
+  h1, h2, h3, .font-serif-kr {
+    font-family: var(--font-serif);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-shimmer-surface {
+  background: linear-gradient(135deg, #FFFDF8 0%, #F9F2DF 48%, #F3E6C3 100%);
+}
+
+.gold-btn-gradient {
+  background: linear-gradient(135deg, #C79A32 0%, #A97C1B 100%);
+}
+
+.gold-btn-gradient:hover {
+  background: linear-gradient(135deg, #B68A25 0%, #926912 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

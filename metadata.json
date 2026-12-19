@@ -1,0 +1,8 @@
+{
+  "name": "군산 경남아너스빌 디오션",
+  "description": "전북 군산시 조촌동 739-70번지 일원, 즉시입주 프리미엄 대단지 군산 경남아너스빌 디오션 공식 안내 및 방문예약 페이지",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
