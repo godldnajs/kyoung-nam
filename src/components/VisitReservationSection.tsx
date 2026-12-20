@@ -41,6 +41,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
   const [interestType, setInterestType] = useState(preselectedType || '84㎡ A');
   const [agreed, setAgreed] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<ReservationRecord | null>(null);
 
   useEffect(() => {
@@ -49,8 +50,14 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
     }
   }, [preselectedType]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const encodeFormData = (data: Record<string, string>) =>
+    Object.entries(data)
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+      .join('&');
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg('');
 
     const trimmedName = name.trim();
@@ -77,25 +84,63 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
       return;
     }
 
+    const formattedPhone = formatKoreanPhone(digits);
+    const createdAt = new Date().toLocaleString('ko-KR');
+    const reservationId = `RES-${Date.now().toString().slice(-6)}`;
+    const formElement = e.currentTarget;
+    const botField =
+      (formElement.elements.namedItem('bot-field') as HTMLInputElement | null)?.value ?? '';
+
     const record: ReservationRecord = {
-      id: `RES-${Date.now().toString().slice(-6)}`,
+      id: reservationId,
       name: trimmedName,
-      phone: formatKoreanPhone(digits),
+      phone: formattedPhone,
       date: visitDate,
       time: visitTime,
       interestType,
-      createdAt: new Date().toLocaleString('ko-KR'),
+      createdAt,
     };
 
+    setIsSubmitting(true);
     try {
-      const prevRaw = localStorage.getItem('honorsville_reservations');
-      const prev: ReservationRecord[] = prevRaw ? JSON.parse(prevRaw) : [];
-      localStorage.setItem('honorsville_reservations', JSON.stringify([record, ...prev].slice(0, 10)));
-    } catch {
-      // Ignore storage errors in restricted modes
-    }
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: encodeFormData({
+          'form-name': 'visit-reservation',
+          subject: `[군산 경남아너스빌 디오션] 방문예약 등록 - ${trimmedName}`,
+          'bot-field': botField,
+          name: trimmedName,
+          phone: formattedPhone,
+          visitDate,
+          visitTime,
+          interestType,
+          privacyAgreed: agreed ? '동의함' : '미동의',
+          reservationId,
+          submittedAt: createdAt,
+        }),
+      });
 
-    setSubmittedRecord(record);
+      if (!response.ok) {
+        throw new Error(`Form submission failed (${response.status})`);
+      }
+
+      try {
+        const prevRaw = localStorage.getItem('honorsville_reservations');
+        const prev: ReservationRecord[] = prevRaw ? JSON.parse(prevRaw) : [];
+        localStorage.setItem('honorsville_reservations', JSON.stringify([record, ...prev].slice(0, 10)));
+      } catch {
+        // Ignore storage errors in restricted modes
+      }
+
+      setSubmittedRecord(record);
+    } catch {
+      setErrorMsg(
+        `일시적인 오류로 접수에 실패했습니다. 잠시 후 다시 시도하거나 대표번호(${CONTACT_PHONE})로 문의해 주세요.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -217,7 +262,27 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                <form
+                  name="visit-reservation"
+                  method="POST"
+                  data-netlify="true"
+                  data-netlify-honeypot="bot-field"
+                  onSubmit={handleSubmit}
+                  className="space-y-5"
+                  noValidate
+                >
+                  <input type="hidden" name="form-name" value="visit-reservation" />
+                  <input
+                    type="hidden"
+                    name="subject"
+                    value="[군산 경남아너스빌 디오션] 방문예약·관심고객 등록"
+                  />
+                  <input type="hidden" name="visitTime" value={visitTime} />
+                  <p className="hidden" aria-hidden="true">
+                    <label>
+                      자동입력 방지: <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                    </label>
+                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* 이름 */}
                     <div>
@@ -231,6 +296,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                         <User className="w-4 h-4 text-[#967844] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="visitor-name"
+                          name="name"
                           type="text"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
@@ -253,6 +319,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                         <Phone className="w-4 h-4 text-[#967844] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="visitor-phone"
+                          name="phone"
                           type="tel"
                           inputMode="numeric"
                           value={phone}
@@ -278,6 +345,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                         <Calendar className="w-4 h-4 text-[#967844] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="visit-date"
+                          name="visitDate"
                           type="date"
                           min={getTodayDateString()}
                           value={visitDate}
@@ -298,6 +366,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                       </label>
                       <select
                         id="interest-type"
+                        name="interestType"
                         value={interestType}
                         onChange={(e) => setInterestType(e.target.value)}
                         className="w-full px-4 py-3 rounded-xl bg-[#FFFDF8] border border-[#D9C48E] text-sm text-[#1E1911] focus:outline-none focus:border-[#A97C1B] focus:ring-2 focus:ring-[#D4AF37]/25"
@@ -361,6 +430,8 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                     <label className="mt-3 pt-3 border-t border-[#EFE3C4] flex items-center gap-2.5 cursor-pointer select-none">
                       <input
                         type="checkbox"
+                        name="privacyAgreed"
+                        value="동의함"
                         checked={agreed}
                         onChange={(e) => setAgreed(e.target.checked)}
                         className="w-4 h-4 rounded accent-[#A97C1B] cursor-pointer"
@@ -382,9 +453,10 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
 
                   <button
                     type="submit"
-                    className="w-full py-4 px-6 rounded-xl text-base font-bold text-white gold-btn-gradient shadow-sm transition-all cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-4 px-6 rounded-xl text-base font-bold text-white gold-btn-gradient shadow-sm transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    방문예약 등록하기
+                    {isSubmitting ? '접수 중...' : '방문예약 등록하기'}
                   </button>
                 </form>
               )}
