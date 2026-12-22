@@ -57,6 +57,11 @@ export const SPECIAL_BENEFITS: BenefitItem[] = [
     emphasis: '즉시입주 아파트',
     detail: '준공 완료 단지로 계약 후 바로 입주 가능',
   },
+  {
+    title: '입주잔금 지원',
+    emphasis: '최대 1억 2년 무이자',
+    detail: '입주잔금 최대 1억원까지 2년 무이자 지원 혜택',
+  },
 ];
 
 export interface OverviewSpec {

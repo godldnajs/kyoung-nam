@@ -49,12 +49,12 @@ export function PromotionPopup({
           </div>
         </div>
 
-        {/* 5 Core Benefits */}
-        <div className="px-6 py-5 space-y-2.5 bg-[#FFFDF8]">
+        {/* 6 Core Benefits */}
+        <div className="px-6 py-4 space-y-2 bg-[#FFFDF8] max-h-[55vh] overflow-y-auto">
           {SPECIAL_BENEFITS.map((benefit) => (
             <div
               key={benefit.title}
-              className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[#FAF4E4] border border-[#E5D3A3]/70"
+              className="flex items-center justify-between gap-4 px-4 py-2.5 rounded-xl bg-[#FAF4E4] border border-[#E5D3A3]/70"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <CheckCircle2 className="w-4 h-4 text-[#A97C1B] shrink-0" />
@@ -63,7 +63,7 @@ export function PromotionPopup({
                   <div className="text-xs text-[#6B5D45] truncate">{benefit.detail}</div>
                 </div>
               </div>
-              <span className="text-sm sm:text-base font-bold text-[#8E6410] whitespace-nowrap shrink-0 tabular-nums">
+              <span className="text-sm sm:text-[15px] font-bold text-[#8E6410] whitespace-nowrap shrink-0 tabular-nums">
                 {benefit.emphasis}
               </span>
             </div>

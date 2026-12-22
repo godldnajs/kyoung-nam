@@ -213,14 +213,14 @@ export default function App() {
             </div>
           </div>
 
-          {/* Full-Width 5-Benefit Ribbon Below Hero Split */}
+          {/* Full-Width 6-Benefit Ribbon Below Hero Split */}
           <div className="bg-[#FFFDF8] border-y border-[#E6D6AE]">
             <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-5">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFE3C4]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFE3C4]">
                 {SPECIAL_BENEFITS.map((item) => (
                   <div key={item.title} className="pt-2 sm:pt-0 sm:pl-4 first:pl-0">
                     <div className="text-xs text-[#705F42]">{item.title}</div>
-                    <div className="text-base sm:text-lg font-bold text-[#8E6410] mt-0.5 tabular-nums">
+                    <div className="text-sm xl:text-[15px] font-bold text-[#8E6410] mt-0.5 tabular-nums leading-snug">
                       {item.emphasis}
                     </div>
                   </div>

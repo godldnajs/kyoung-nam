@@ -109,7 +109,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
         body: encodeFormData({
           'form-name': 'visit-reservation',
           subject: `[군산 경남아너스빌 디오션] 방문예약 등록 - ${trimmedName}`,
-          'bot-field': botField,
+          ...(botField ? {'bot-field': botField} : {}),
           name: trimmedName,
           phone: formattedPhone,
           visitDate,
@@ -189,17 +189,27 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
               </p>
 
               <div className="mt-5 pt-5 border-t border-[#DFC98E]/70 space-y-2 text-sm text-[#3E3321]">
-                <div className="flex justify-between">
-                  <span className="text-[#6E5D40]">입주지원금</span>
-                  <span className="font-bold text-[#8E6410] tabular-nums">2,000만원 지급</span>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#6E5D40] shrink-0">입주지원금</span>
+                  <span className="font-bold text-[#8E6410] tabular-nums text-right">2,000만원</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#6E5D40]">잔금 조건</span>
-                  <span className="font-bold text-[#8E6410] tabular-nums">잔금유예 6개월</span>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#6E5D40] shrink-0">발코니 확장비</span>
+                  <span className="font-bold text-[#8E6410] text-right">일부세대 무상</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#6E5D40]">세제 혜택</span>
-                  <span className="font-bold text-[#8E6410] tabular-nums">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#6E5D40] shrink-0">잔금 조건</span>
+                  <span className="font-bold text-[#8E6410] tabular-nums text-right">잔금유예 6개월</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#6E5D40] shrink-0">입주잔금</span>
+                  <span className="font-bold text-[#8E6410] tabular-nums text-right">
+                    최대 1억 2년 무이자 지원
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#6E5D40] shrink-0">세제 혜택</span>
+                  <span className="font-bold text-[#8E6410] tabular-nums text-right">
                     취득세 50% 감면 · 주택수 미포함
                   </span>
                 </div>
@@ -265,6 +275,7 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                 <form
                   name="visit-reservation"
                   method="POST"
+                  action="/"
                   data-netlify="true"
                   data-netlify-honeypot="bot-field"
                   onSubmit={handleSubmit}
@@ -280,7 +291,14 @@ export function VisitReservationSection({preselectedType}: VisitReservationSecti
                   <input type="hidden" name="visitTime" value={visitTime} />
                   <p className="hidden" aria-hidden="true">
                     <label>
-                      자동입력 방지: <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                      자동입력 방지:{' '}
+                      <input
+                        name="bot-field"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                      />
                     </label>
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
